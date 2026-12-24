@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>4×4 滑動拼圖 | 15 Puzzle</title>
+  <title>4×4 滑動拼圖 | 15 Puzzle 排行榜版</title>
   <style>
     :root {
       --bg-grad-1: #f5efe6;
       --bg-grad-2: #e6dccd;
-      --board-bg: rgba(255, 255, 255, 0.55);
-      --board-border: rgba(255, 255, 255, 0.8);
+      --board-bg: rgba(255, 255, 255, 0.58);
+      --board-border: rgba(255, 255, 255, 0.85);
       --tile-bg: #fffdf9;
       --tile-text: #4a4238;
       --tile-correct-bg: #e3ece2;
@@ -37,7 +37,7 @@
       background: radial-gradient(circle at top left, var(--bg-grad-1), var(--bg-grad-2));
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       color: var(--tile-text);
-      padding: 20px;
+      padding: 24px 16px;
     }
 
     .game-container {
@@ -45,7 +45,7 @@
       max-width: 400px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .header {
@@ -57,11 +57,11 @@
       font-weight: 700;
       letter-spacing: 2px;
       color: #3d352e;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .header p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
     }
 
@@ -85,7 +85,6 @@
 
     .stat-label {
       font-size: 0.72rem;
-      text-transform: uppercase;
       letter-spacing: 1px;
       color: var(--text-muted);
       margin-bottom: 2px;
@@ -133,10 +132,6 @@
       transition: transform 0.18s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.25s ease, color 0.25s ease;
     }
 
-    .tile:hover {
-      filter: brightness(0.98);
-    }
-
     .tile:active {
       scale: 0.96;
     }
@@ -156,7 +151,7 @@
       padding: 13px 20px;
       border: none;
       border-radius: 14px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -169,13 +164,125 @@
       box-shadow: 0 6px 16px rgba(176, 137, 104, 0.35);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
       transform: translateY(-1px);
     }
 
-    .btn-primary:active {
-      transform: translateY(1px);
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--tile-text);
+      border: 1px solid var(--board-border);
+    }
+
+    .btn-secondary:hover {
+      background: #fff;
+    }
+
+    /* 排行榜區塊 */
+    .leaderboard-card {
+      background: var(--board-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--board-border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 25px rgba(107, 92, 74, 0.08);
+    }
+
+    .leaderboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(127, 115, 101, 0.15);
+    }
+
+    .leaderboard-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #3d352e;
+      letter-spacing: 1px;
+    }
+
+    .leaderboard-header span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .rank-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(255, 253, 249, 0.75);
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .rank-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e6dccd;
+      color: #4a4238;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rank-item:nth-child(1) .rank-badge { background: #e9c46a; color: #3d352e; }
+    .rank-item:nth-child(2) .rank-badge { background: #d8dee9; color: #3d352e; }
+    .rank-item:nth-child(3) .rank-badge { background: #dda15e; color: #fff; }
+
+    .rank-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .rank-score {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .rank-score strong {
+      color: #3d352e;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 16px 0;
     }
 
     /* 過關彈窗 */
@@ -202,9 +309,9 @@
     .modal {
       background: #fffdf9;
       border-radius: 24px;
-      padding: 32px 28px;
+      padding: 28px 24px;
       text-align: center;
-      max-width: 320px;
+      max-width: 340px;
       width: 100%;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.2);
       transform: translateY(16px) scale(0.95);
@@ -216,28 +323,45 @@
     }
 
     .modal-emoji {
-      font-size: 2.8rem;
-      margin-bottom: 10px;
-    }
-
-    .modal h2 {
-      font-size: 1.5rem;
-      color: #3d352e;
+      font-size: 2.6rem;
       margin-bottom: 8px;
     }
 
-    .modal p {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      margin-bottom: 22px;
-      line-height: 1.6;
+    .modal h2 {
+      font-size: 1.45rem;
+      color: #3d352e;
+      margin-bottom: 6px;
     }
 
-    .hint {
-      text-align: center;
-      font-size: 0.8rem;
+    .modal p {
+      font-size: 0.92rem;
       color: var(--text-muted);
-      opacity: 0.85;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #dfd5c7;
+      border-radius: 12px;
+      font-size: 1rem;
+      text-align: center;
+      margin-bottom: 14px;
+      outline: none;
+      background: #faf6f0;
+      color: #3d352e;
+      user-select: text;
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
     }
   </style>
 </head>
@@ -245,7 +369,7 @@
   <div class="game-container">
     <div class="header">
       <h1>15 PUZZLE</h1>
-      <p>點擊或使用方向鍵，依序排好 1 至 15</p>
+      <p>點擊或使用方向鍵，挑戰最少步數排好 1 至 15</p>
     </div>
 
     <div class="stats-bar">
@@ -266,36 +390,86 @@
     <div class="controls">
       <button class="btn-primary" id="shuffleBtn">重新洗牌</button>
     </div>
-    <div class="hint">小提示：方塊排在正確位置時會變成鼠尾草綠</div>
-  </div>
 
-  <div class="overlay" id="winOverlay">
-    <div class="modal">
-      <div class="modal-emoji">✨</div>
-      <h2>恭喜完成！</h2>
-      <p id="winMessage">你用了 0 步，耗時 00:00</p>
-      <button class="btn-primary" id="playAgainBtn" style="width: 100%;">再玩一局</button>
+    <!-- 排行榜區塊 -->
+    <div class="leaderboard-card">
+      <div class="leaderboard-header">
+        <h2>🏆 榮譽排行榜 TOP 10</h2>
+        <span>少步數優先</span>
+      </div>
+      <ul class="rank-list" id="rankList">
+        <li class="empty-msg">載入排行榜中...</li>
+      </ul>
     </div>
   </div>
 
-  <script>
+  <!-- 過關登記成績彈窗 -->
+  <div class="overlay" id="winOverlay">
+    <div class="modal">
+      <div class="modal-emoji">🎉</div>
+      <h2>恭喜破關！</h2>
+      <p id="winMessage">你用了 0 步，耗時 00:00</p>
+      <input type="text" id="playerNameInput" class="name-input" placeholder="輸入你的大名登錄排行榜" maxlength="12" />
+      <div class="modal-actions">
+        <button class="btn-secondary" id="skipSaveBtn">略過</button>
+        <button class="btn-primary" id="saveScoreBtn">送出成績</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ==========================================
+    // TODO: 請把你在 Firebase 複製的設定貼在下方替換掉
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBpuA-Y88TQdkLSehjvxbf20exi0peP7s0",
+      authDomain: "puzzle-rank.firebaseapp.com",
+      projectId: "puzzle-rank",
+      storageBucket: "puzzle-rank.firebasestorage.app",
+      messagingSenderId: "465544306300",
+      appId: "1:465544306300:web:4544c414c40b6b409e33f9"
+    };
+
+
+    // 初始化 Firebase
+    let db = null;
+    try {
+      if (!firebaseConfig.apiKey.includes("貼上你的")) {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+      }
+    } catch (e) {
+      console.error("Firebase 初始化失敗:", e);
+    }
+
+    // 遊戲變數
     const SIZE = 4;
-    const GAP = 10; // px
+    const GAP = 10;
     const boardEl = document.getElementById("board");
     const movesEl = document.getElementById("moves");
     const timerEl = document.getElementById("timer");
     const shuffleBtn = document.getElementById("shuffleBtn");
-    const playAgainBtn = document.getElementById("playAgainBtn");
     const winOverlay = document.getElementById("winOverlay");
     const winMessage = document.getElementById("winMessage");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const saveScoreBtn = document.getElementById("saveScoreBtn");
+    const skipSaveBtn = document.getElementById("skipSaveBtn");
+    const rankListEl = document.getElementById("rankList");
 
-    let tiles = []; // 儲存 1~15 與 0 (空格)
-    let tileElements = {}; // 對應 DOM 元素，確保滑動動畫順暢
+    let tiles = [];
+    let tileElements = {};
     let moves = 0;
     let seconds = 0;
     let timerInterval = null;
     let gameStarted = false;
     let isSolved = false;
+
+    // 讀取上次輸入過的名字方便玩家
+    const savedName = localStorage.getItem("puzzle_player_name");
+    if (savedName) playerNameInput.value = savedName;
 
     function initDOM() {
       boardEl.innerHTML = "";
@@ -376,9 +550,10 @@
       movesEl.textContent = "0";
       timerEl.textContent = "00:00";
       winOverlay.classList.remove("show");
+      saveScoreBtn.disabled = false;
+      saveScoreBtn.textContent = "送出成績";
     }
 
-    // 從完成狀態隨機合法移動 250 步，保證 100% 有解
     function shuffleBoard() {
       tiles = Array.from({ length: SIZE * SIZE }, (_, i) => (i + 1) % (SIZE * SIZE));
       let emptyIndex = tiles.indexOf(0);
@@ -424,7 +599,10 @@
         isSolved = true;
         stopTimer();
         winMessage.textContent = `你總共走了 ${moves} 步，耗時 ${formatTime(seconds)}！`;
-        setTimeout(() => winOverlay.classList.add("show"), 220);
+        setTimeout(() => {
+          winOverlay.classList.add("show");
+          playerNameInput.focus();
+        }, 220);
       }
     }
 
@@ -433,7 +611,95 @@
       moveTileByIndex(idx);
     }
 
-    // 支援鍵盤方向鍵操作
+    // 上傳分數到 Firebase
+    async function submitScore() {
+      if (!db) {
+        alert("尚未設定 Firebase 資料庫！請先填入 firebaseConfig。");
+        return;
+      }
+      const rawName = playerNameInput.value.trim();
+      const playerName = rawName || "無名高手";
+      localStorage.setItem("puzzle_player_name", rawName);
+
+      saveScoreBtn.disabled = true;
+      saveScoreBtn.textContent = "上傳中...";
+
+      try {
+        await addDoc(collection(db, "scores"), {
+          name: playerName,
+          moves: moves,
+          seconds: seconds,
+          createdAt: serverTimestamp()
+        });
+        shuffleBoard();
+      } catch (err) {
+        console.error(err);
+        alert("上傳失敗，請確認 Firebase Firestore 權限規則是否已開啟。");
+        saveScoreBtn.disabled = false;
+        saveScoreBtn.textContent = "送出成績";
+      }
+    }
+
+    // 即時監聽前 10 名排行榜
+    function listenLeaderboard() {
+      if (!db) {
+        rankListEl.innerHTML = `<li class="empty-msg">尚未連接資料庫（請在程式碼填入 Firebase 設定）</li>`;
+        return;
+      }
+
+      // 依步數由少到多排序（先抓前 30 筆再做次要時間排序，免去手動建複合索引的麻煩）
+      const q = query(collection(db, "scores"), orderBy("moves", "asc"), limit(30));
+
+      onSnapshot(q, (snapshot) => {
+        if (snapshot.empty) {
+          rankListEl.innerHTML = `<li class="empty-msg">目前還沒有紀錄，快來搶下第一名！</li>`;
+          return;
+        }
+
+        const records = [];
+        snapshot.forEach((doc) => records.push(doc.data()));
+
+        // 步數相同時，時間越短排越前面
+        records.sort((a, b) => {
+          if (a.moves !== b.moves) return a.moves - b.moves;
+          return a.seconds - b.seconds;
+        });
+
+        const top10 = records.slice(0, 10);
+        rankListEl.innerHTML = "";
+
+        top10.forEach((item, index) => {
+          const li = document.createElement("li");
+          li.className = "rank-item";
+
+          const leftDiv = document.createElement("div");
+          leftDiv.className = "rank-left";
+
+          const badge = document.createElement("span");
+          badge.className = "rank-badge";
+          badge.textContent = index + 1;
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "rank-name";
+          nameSpan.textContent = item.name; // 使用 textContent 防止 XSS
+
+          leftDiv.appendChild(badge);
+          leftDiv.appendChild(nameSpan);
+
+          const scoreDiv = document.createElement("div");
+          scoreDiv.className = "rank-score";
+          scoreDiv.innerHTML = `<strong>${item.moves}</strong> 步 · ${formatTime(item.seconds)}`;
+
+          li.appendChild(leftDiv);
+          li.appendChild(scoreDiv);
+          rankListEl.appendChild(li);
+        });
+      }, (error) => {
+        console.error("讀取排行榜失敗:", error);
+        rankListEl.innerHTML = `<li class="empty-msg">無法載入排行榜（請檢查 Firestore 權限規則）</li>`;
+      });
+    }
+
     window.addEventListener("keydown", (e) => {
       if (isSolved) return;
       const emptyIndex = tiles.indexOf(0);
@@ -454,10 +720,15 @@
 
     window.addEventListener("resize", render);
     shuffleBtn.addEventListener("click", shuffleBoard);
-    playAgainBtn.addEventListener("click", shuffleBoard);
+    saveScoreBtn.addEventListener("click", submitScore);
+    skipSaveBtn.addEventListener("click", shuffleBoard);
+    playerNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitScore();
+    });
 
     initDOM();
     shuffleBoard();
+    listenLeaderboard();
   </script>
 </body>
 </html>
