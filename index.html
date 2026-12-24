@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4×4 滑動拼圖 | 15 Puzzle</title>
+  <style>
+    :root {
+      --bg-grad-1: #f5efe6;
+      --bg-grad-2: #e6dccd;
+      --board-bg: rgba(255, 255, 255, 0.55);
+      --board-border: rgba(255, 255, 255, 0.8);
+      --tile-bg: #fffdf9;
+      --tile-text: #4a4238;
+      --tile-correct-bg: #e3ece2;
+      --tile-correct-text: #3d5a45;
+      --tile-shadow: 0 6px 14px rgba(107, 92, 74, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --accent: #b08968;
+      --accent-hover: #9c7555;
+      --text-muted: #7f7365;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top left, var(--bg-grad-1), var(--bg-grad-2));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      color: var(--tile-text);
+      padding: 20px;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #3d352e;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: var(--board-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--board-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(107, 92, 74, 0.06);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #3d352e;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--board-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--board-border);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: 0 20px 40px rgba(107, 92, 74, 0.14);
+    }
+
+    .board {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tile {
+      position: absolute;
+      width: calc((100% - 30px) / 4);
+      height: calc((100% - 30px) / 4);
+      border-radius: 16px;
+      background: var(--tile-bg);
+      color: var(--tile-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.4rem, 6vw, 2rem);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--tile-shadow);
+      transition: transform 0.18s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .tile:hover {
+      filter: brightness(0.98);
+    }
+
+    .tile:active {
+      scale: 0.96;
+    }
+
+    .tile.correct {
+      background: var(--tile-correct-bg);
+      color: var(--tile-correct-text);
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      flex: 1;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 1px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(176, 137, 104, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    /* 過關彈窗 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 53, 46, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: #fffdf9;
+      border-radius: 24px;
+      padding: 32px 28px;
+      text-align: center;
+      max-width: 320px;
+      width: 100%;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.2);
+      transform: translateY(16px) scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .overlay.show .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-emoji {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+    }
+
+    .modal h2 {
+      font-size: 1.5rem;
+      color: #3d352e;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="header">
+      <h1>15 PUZZLE</h1>
+      <p>點擊或使用方向鍵，依序排好 1 至 15</p>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">步數</div>
+        <div class="stat-value" id="moves">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">時間</div>
+        <div class="stat-value" id="timer">00:00</div>
+      </div>
+    </div>
+
+    <div class="board-wrapper">
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-primary" id="shuffleBtn">重新洗牌</button>
+    </div>
+    <div class="hint">小提示：方塊排在正確位置時會變成鼠尾草綠</div>
+  </div>
+
+  <div class="overlay" id="winOverlay">
+    <div class="modal">
+      <div class="modal-emoji">✨</div>
+      <h2>恭喜完成！</h2>
+      <p id="winMessage">你用了 0 步，耗時 00:00</p>
+      <button class="btn-primary" id="playAgainBtn" style="width: 100%;">再玩一局</button>
+    </div>
+  </div>
+
+  <script>
+    const SIZE = 4;
+    const GAP = 10; // px
+    const boardEl = document.getElementById("board");
+    const movesEl = document.getElementById("moves");
+    const timerEl = document.getElementById("timer");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const winOverlay = document.getElementById("winOverlay");
+    const winMessage = document.getElementById("winMessage");
+
+    let tiles = []; // 儲存 1~15 與 0 (空格)
+    let tileElements = {}; // 對應 DOM 元素，確保滑動動畫順暢
+    let moves = 0;
+    let seconds = 0;
+    let timerInterval = null;
+    let gameStarted = false;
+    let isSolved = false;
+
+    function initDOM() {
+      boardEl.innerHTML = "";
+      tileElements = {};
+      for (let num = 1; num < SIZE * SIZE; num++) {
+        const el = document.createElement("div");
+        el.className = "tile";
+        el.textContent = num;
+        el.addEventListener("click", () => handleTileClick(num));
+        boardEl.appendChild(el);
+        tileElements[num] = el;
+      }
+    }
+
+    function render() {
+      const boardWidth = boardEl.clientWidth;
+      const tileSize = (boardWidth - GAP * (SIZE - 1)) / SIZE;
+
+      for (let i = 0; i < tiles.length; i++) {
+        const num = tiles[i];
+        if (num === 0) continue;
+
+        const row = Math.floor(i / SIZE);
+        const col = i % SIZE;
+        const el = tileElements[num];
+
+        const x = col * (tileSize + GAP);
+        const y = row * (tileSize + GAP);
+
+        el.style.width = `${tileSize}px`;
+        el.style.height = `${tileSize}px`;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+
+        if (num === i + 1) {
+          el.classList.add("correct");
+        } else {
+          el.classList.remove("correct");
+        }
+      }
+    }
+
+    function getMovableIndices(emptyIndex) {
+      const row = Math.floor(emptyIndex / SIZE);
+      const col = emptyIndex % SIZE;
+      const movable = [];
+      if (row > 0) movable.push(emptyIndex - SIZE);
+      if (row < SIZE - 1) movable.push(emptyIndex + SIZE);
+      if (col > 0) movable.push(emptyIndex - 1);
+      if (col < SIZE - 1) movable.push(emptyIndex + 1);
+      return movable;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        seconds++;
+        timerEl.textContent = formatTime(seconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function resetStats() {
+      moves = 0;
+      seconds = 0;
+      gameStarted = false;
+      isSolved = false;
+      stopTimer();
+      movesEl.textContent = "0";
+      timerEl.textContent = "00:00";
+      winOverlay.classList.remove("show");
+    }
+
+    // 從完成狀態隨機合法移動 250 步，保證 100% 有解
+    function shuffleBoard() {
+      tiles = Array.from({ length: SIZE * SIZE }, (_, i) => (i + 1) % (SIZE * SIZE));
+      let emptyIndex = tiles.indexOf(0);
+      let prevIndex = -1;
+
+      for (let i = 0; i < 250; i++) {
+        const neighbors = getMovableIndices(emptyIndex).filter((idx) => idx !== prevIndex);
+        const nextIndex = neighbors[Math.floor(Math.random() * neighbors.length)];
+        [tiles[emptyIndex], tiles[nextIndex]] = [tiles[nextIndex], tiles[emptyIndex]];
+        prevIndex = emptyIndex;
+        emptyIndex = nextIndex;
+      }
+
+      resetStats();
+      render();
+    }
+
+    function checkWin() {
+      for (let i = 0; i < tiles.length - 1; i++) {
+        if (tiles[i] !== i + 1) return false;
+      }
+      return true;
+    }
+
+    function moveTileByIndex(tileIndex) {
+      if (isSolved) return;
+      const emptyIndex = tiles.indexOf(0);
+      const movable = getMovableIndices(emptyIndex);
+
+      if (!movable.includes(tileIndex)) return;
+
+      if (!gameStarted) {
+        gameStarted = true;
+        startTimer();
+      }
+
+      [tiles[emptyIndex], tiles[tileIndex]] = [tiles[tileIndex], tiles[emptyIndex]];
+      moves++;
+      movesEl.textContent = moves;
+      render();
+
+      if (checkWin()) {
+        isSolved = true;
+        stopTimer();
+        winMessage.textContent = `你總共走了 ${moves} 步，耗時 ${formatTime(seconds)}！`;
+        setTimeout(() => winOverlay.classList.add("show"), 220);
+      }
+    }
+
+    function handleTileClick(num) {
+      const idx = tiles.indexOf(num);
+      moveTileByIndex(idx);
+    }
+
+    // 支援鍵盤方向鍵操作
+    window.addEventListener("keydown", (e) => {
+      if (isSolved) return;
+      const emptyIndex = tiles.indexOf(0);
+      const row = Math.floor(emptyIndex / SIZE);
+      const col = emptyIndex % SIZE;
+      let targetIndex = -1;
+
+      if (e.key === "ArrowUp" && row < SIZE - 1) targetIndex = emptyIndex + SIZE;
+      else if (e.key === "ArrowDown" && row > 0) targetIndex = emptyIndex - SIZE;
+      else if (e.key === "ArrowLeft" && col < SIZE - 1) targetIndex = emptyIndex + 1;
+      else if (e.key === "ArrowRight" && col > 0) targetIndex = emptyIndex - 1;
+
+      if (targetIndex !== -1) {
+        e.preventDefault();
+        moveTileByIndex(targetIndex);
+      }
+    });
+
+    window.addEventListener("resize", render);
+    shuffleBtn.addEventListener("click", shuffleBoard);
+    playAgainBtn.addEventListener("click", shuffleBoard);
+
+    initDOM();
+    shuffleBoard();
+  </script>
+</body>
+</html>
